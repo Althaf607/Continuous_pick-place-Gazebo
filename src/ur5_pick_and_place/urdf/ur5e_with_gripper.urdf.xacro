@@ -1,0 +1,175 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ur">
+
+  <xacro:arg name="name" default="ur"/>
+  <xacro:arg name="ur_type" default="ur5e"/>
+  <xacro:arg name="sim_gazebo" default="true"/>
+  <xacro:arg name="simulation_controllers" default=""/>
+
+  <link name="world"/>
+
+  <link name="robot_pedestal">
+    <inertial>
+      <mass value="1000.0"/>
+      <origin xyz="0 0 0.25" rpy="0 0 0"/>
+      <inertia ixx="100.0" ixy="0.0" ixz="0.0" iyy="100.0" iyz="0.0" izz="100.0"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.25" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.5"/>
+      </geometry>
+      <material name="dark_grey">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.25" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.15" length="0.5"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="pedestal_to_world" type="fixed">
+    <parent link="world"/>
+    <child link="robot_pedestal"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+  <xacro:ur_robot
+    name="$(arg name)"
+    tf_prefix=""
+    parent="robot_pedestal"
+    joint_limits_parameters_file="$(find ur_description)/config/ur5e/joint_limits.yaml"
+    kinematics_parameters_file="$(find ur_description)/config/ur5e/default_kinematics.yaml"
+    physical_parameters_file="$(find ur_description)/config/ur5e/physical_parameters.yaml"
+    visual_parameters_file="$(find ur_description)/config/ur5e/visual_parameters.yaml"
+    sim_gazebo="$(arg sim_gazebo)">
+    <origin xyz="0 0 0.5" rpy="0 0 0"/>
+  </xacro:ur_robot>
+
+  <xacro:if value="$(arg sim_gazebo)">
+    <gazebo>
+      <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+        <parameters>$(arg simulation_controllers)</parameters>
+        <robot_param>robot_description</robot_param>
+        <robot_param_node>robot_state_publisher</robot_param_node>
+      </plugin>
+    </gazebo>
+  </xacro:if>
+
+  <link name="vacuum_gripper_link">
+    <inertial>
+      <mass value="0.01"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.1"/>
+      </geometry>
+      <material name="black">
+        <color rgba="0.1 0.1 0.1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.035" length="0.1"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- MUST be revolute (not fixed) — Gazebo removes fixed joints,
+       which breaks the vacuum gripper plugin. Zero-range limits
+       make it effectively rigid. -->
+  <joint name="vacuum_gripper_joint" type="revolute">
+    <parent link="wrist_3_link"/>
+    <child link="vacuum_gripper_link"/>
+    <origin xyz="0 0 0.01" rpy="0 3.1415926535 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="30" velocity="1.0" lower="0" upper="0"/>
+    <dynamics damping="100.0"/>
+  </joint>
+
+  <gazebo reference="vacuum_gripper_link">
+    <material>Gazebo/Black</material>
+    <gravity>0</gravity>
+    <selfCollide>false</selfCollide>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="vacuum_gripper" filename="libgazebo_ros_vacuum_gripper.so">
+      <ros>
+        <namespace>/gripper</namespace>
+        <remapping>switch:=switch</remapping>
+        <remapping>grasping:=grasping</remapping>
+      </ros>
+      <link_name>vacuum_gripper_link</link_name>
+      <max_distance>0.15</max_distance>
+      <min_distance>0.001</min_distance>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="robot_pedestal">
+    <material>Gazebo/DarkGrey</material>
+  </gazebo>
+
+  <link name="overhead_camera_link">
+    <inertial>
+      <mass value="0.01"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="0.00001" ixy="0.0" ixz="0.0" iyy="0.00001" iyz="0.0" izz="0.00001"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.05 0.05 0.05"/>
+      </geometry>
+      <material name="camera_grey">
+        <color rgba="0.3 0.3 0.3 1"/>
+      </material>
+    </visual>
+  </link>
+
+  <joint name="overhead_camera_joint" type="fixed">
+    <parent link="world"/>
+    <child link="overhead_camera_link"/>
+    <origin xyz="0.0 0.5 1.5" rpy="0 1.5707963 0"/>
+  </joint>
+
+  <gazebo reference="overhead_camera_link">
+    <material>Gazebo/Grey</material>
+    <sensor type="camera" name="overhead_camera">
+      <update_rate>30.0</update_rate>
+      <camera name="overhead_cam">
+        <horizontal_fov>1.047</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.1</near>
+          <far>10.0</far>
+        </clip>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <remapping>~/image_raw:=/overhead_cam/image_raw</remapping>
+          <remapping>~/camera_info:=/overhead_cam/camera_info</remapping>
+        </ros>
+        <camera_name>overhead_cam</camera_name>
+        <frame_name>overhead_camera_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="overhead_camera_joint">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+
+</robot>

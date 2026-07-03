@@ -1,0 +1,140 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+<model name="conveyor">
+  <static>true</static>
+  <link name="link">
+    <!-- Belt surface - low friction so blocks can slide -->
+    <collision name="surface">
+      <pose>0 0 0.75 0 0 0</pose>
+      <geometry>
+        <box>
+          <size>1.5 0.4 0.04</size>
+        </box>
+      </geometry>
+      <surface>
+        <friction>
+          <ode>
+            <mu>0.3</mu>
+            <mu2>0.3</mu2>
+          </ode>
+        </friction>
+      </surface>
+    </collision>
+    <visual name="surface_visual">
+      <pose>0 0 0.75 0 0 0</pose>
+      <geometry>
+        <box>
+          <size>1.5 0.4 0.04</size>
+        </box>
+      </geometry>
+      <material>
+        <ambient>0.15 0.15 0.15 1.0</ambient>
+        <diffuse>0.2 0.2 0.2 1.0</diffuse>
+        <specular>0.3 0.3 0.3 1.0</specular>
+      </material>
+    </visual>
+    <!-- Side rail left -->
+    <collision name="rail_left">
+      <pose>0 0.22 0.80 0 0 0</pose>
+      <geometry>
+        <box><size>1.5 0.02 0.06</size></box>
+      </geometry>
+    </collision>
+    <visual name="rail_left_visual">
+      <pose>0 0.22 0.80 0 0 0</pose>
+      <geometry>
+        <box><size>1.5 0.02 0.06</size></box>
+      </geometry>
+      <material>
+        <ambient>0.4 0.4 0.4 1.0</ambient>
+        <diffuse>0.5 0.5 0.5 1.0</diffuse>
+      </material>
+    </visual>
+    <!-- Side rail right -->
+    <collision name="rail_right">
+      <pose>0 -0.22 0.80 0 0 0</pose>
+      <geometry>
+        <box><size>1.5 0.02 0.06</size></box>
+      </geometry>
+    </collision>
+    <visual name="rail_right_visual">
+      <pose>0 -0.22 0.80 0 0 0</pose>
+      <geometry>
+        <box><size>1.5 0.02 0.06</size></box>
+      </geometry>
+      <material>
+        <ambient>0.4 0.4 0.4 1.0</ambient>
+        <diffuse>0.5 0.5 0.5 1.0</diffuse>
+      </material>
+    </visual>
+    <!-- Leg 1 -->
+    <collision name="leg1">
+      <pose>0.65 0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+    </collision>
+    <visual name="leg1_visual">
+      <pose>0.65 0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+      <material>
+        <ambient>0.5 0.5 0.5 1.0</ambient>
+        <diffuse>0.6 0.6 0.6 1.0</diffuse>
+      </material>
+    </visual>
+    <!-- Leg 2 -->
+    <collision name="leg2">
+      <pose>-0.65 0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+    </collision>
+    <visual name="leg2_visual">
+      <pose>-0.65 0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+      <material>
+        <ambient>0.5 0.5 0.5 1.0</ambient>
+        <diffuse>0.6 0.6 0.6 1.0</diffuse>
+      </material>
+    </visual>
+    <!-- Leg 3 -->
+    <collision name="leg3">
+      <pose>0.65 -0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+    </collision>
+    <visual name="leg3_visual">
+      <pose>0.65 -0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+      <material>
+        <ambient>0.5 0.5 0.5 1.0</ambient>
+        <diffuse>0.6 0.6 0.6 1.0</diffuse>
+      </material>
+    </visual>
+    <!-- Leg 4 -->
+    <collision name="leg4">
+      <pose>-0.65 -0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+    </collision>
+    <visual name="leg4_visual">
+      <pose>-0.65 -0.15 0.375 0 0 0</pose>
+      <geometry>
+        <box><size>0.08 0.08 0.75</size></box>
+      </geometry>
+      <material>
+        <ambient>0.5 0.5 0.5 1.0</ambient>
+        <diffuse>0.6 0.6 0.6 1.0</diffuse>
+      </material>
+    </visual>
+  </link>
+</model>
+</sdf>

@@ -1,0 +1,98 @@
+planning_plugin: ompl_interface/OMPLPlanner
+request_adapters: >-
+  default_planner_request_adapters/AddTimeOptimalParameterization
+  default_planner_request_adapters/ResolveConstraintFrames
+  default_planner_request_adapters/FixWorkspaceBounds
+  default_planner_request_adapters/FixStartStateBounds
+  default_planner_request_adapters/FixStartStateCollision
+  default_planner_request_adapters/FixStartStatePathConstraints
+start_state_max_bounds_error: 0.1
+planner_configs:
+  RRTConnect:
+    type: geometric::RRTConnect
+    range: 0.0
+  RRT:
+    type: geometric::RRT
+    range: 0.0
+    goal_bias: 0.05
+  RRTstar:
+    type: geometric::RRTstar
+    range: 0.0
+    goal_bias: 0.05
+    delay_collision_checking: 1
+  PRM:
+    type: geometric::PRM
+    max_nearest_neighbors: 10
+  PRMstar:
+    type: geometric::PRMstar
+  LBTRRT:
+    type: geometric::LBTRRT
+    range: 0.0
+    goal_bias: 0.05
+    epsilon: 0.4
+  LazyPRM:
+    type: geometric::LazyPRM
+    range: 0.0
+  LazyPRMstar:
+    type: geometric::LazyPRMstar
+  KPIECE:
+    type: geometric::KPIECE
+    range: 0.0
+    goal_bias: 0.05
+    border_fraction: 0.9
+    failed_expansion_score_factor: 0.5
+    min_valid_path_fraction: 0.2
+  BKPIECE:
+    type: geometric::BKPIECE
+    range: 0.0
+    border_fraction: 0.9
+    failed_expansion_score_factor: 0.5
+    min_valid_path_fraction: 0.2
+  LBKPIECE:
+    type: geometric::LBKPIECE
+    range: 0.0
+    border_fraction: 0.9
+    min_valid_path_fraction: 0.2
+  EST:
+    type: geometric::EST
+    range: 0.0
+    goal_bias: 0.05
+  BiEST:
+    type: geometric::BiEST
+    range: 0.0
+  ProjEST:
+    type: geometric::ProjEST
+    range: 0.0
+    goal_bias: 0.05
+  SBL:
+    type: geometric::SBL
+    range: 0.0
+  BiTRRT:
+    type: geometric::BiTRRT
+    range: 0.0
+    cost_threshold: 1e300
+    temp_change_factor: 0.1
+    init_temperature: 100
+    frountier_threshold: 0.0
+    frountier_nodes_ratio: 0.1
+ur_manipulator:
+  default_planner_config: RRTConnect
+  planner_configs:
+    - RRTConnect
+    - RRT
+    - RRTstar
+    - PRM
+    - PRMstar
+    - KPIECE
+    - BKPIECE
+    - LBKPIECE
+    - EST
+    - BiEST
+    - ProjEST
+    - SBL
+    - BiTRRT
+    - LBTRRT
+    - LazyPRM
+    - LazyPRMstar
+  projection_evaluator: joints(shoulder_pan_joint,shoulder_lift_joint)
+  longest_valid_segment_fraction: 0.005
